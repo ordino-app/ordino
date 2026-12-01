@@ -7,7 +7,7 @@
 
 # ordino
 
-**Every window, in its place.** ordino is a free, open-source macOS menu bar app that arranges *all* windows on a display with one keystroke. With 4 windows you get a 2x2 grid, with 3 a master + stack, and so on. It adapts to the window count and the display shape (laptop, ultrawide, portrait), respects minimum window sizes, and can be undone.
+**Every window, in its place.** ordino is a free, open-source macOS menu bar app that arranges *all* windows on a display with one keystroke. With 4 windows you get a 2x2 grid, with 3 a master + stack, and so on. It adapts to the window count and the display shape (laptop, ultrawide, portrait), respects minimum window sizes, works across multiple monitors, and can be undone.
 
 <p align="center"><img src="docs/media/demo.gif" alt="Three scattered windows; after ⌥⌘A the code editor takes the large left slot and the browser and design tool stack on the right; ⌥⌘Z puts them back" width="720"></p>
 
@@ -33,8 +33,13 @@ make run-app     # builds build/ordino.app and launches it
 | ⌃⌥⌘] / ⌃⌥⌘[ | Next / previous layout |
 | ⌥⌘R | Rotate windows through the slots |
 | ⌥⌘Z | Undo (a run of quick presses is one step) |
+| ⌃⌥⌘→ / ⌃⌥⌘← | Move the active window to the next / previous display |
 
 **Window actions** for the active window, like Rectangle: halves, corners, thirds, fourths, sixths, maximize, almost maximize, maximize height, larger, smaller, center, move to edge, restore, next/previous display. Pressing a half again cycles ½ → ⅔ → ⅓. They're in the menu, and get shortcuts from a preset (Rectangle-style ⌃⌥ arrows by default, Spectacle-style ⌥⌘ arrows, or none). Every shortcut can be changed in **Settings › Shortcuts**. If another window manager is running, ordino leaves window shortcuts unassigned so they don't collide.
+
+**Undo.** ⌥⌘Z puts every window back where it was before the last arrange, cycle or rotate. A run of quick presses counts as one step, and ordino keeps the last 20 steps.
+
+**Multiple monitors.** ⌥⌘A arranges the display under the pointer, or the display with the active window (Settings › General). Each display keeps its own layout: plug a monitor in or out and ordino puts each display it arranged back into its last layout (Settings › General › "Re-arrange when displays change"). ⌃⌥⌘→ / ⌃⌥⌘← move the active window to the next or previous display, and portrait displays get top and bottom halves.
 
 **Settings** (⌘, from the menu): launch at login, menu bar icon, which display to arrange, confirmations, gaps and margins with a live preview, primary-window width, window limit, shortcuts, always-primary and ignored apps, updates, diagnostics.
 
