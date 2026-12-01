@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ordino: free window manager for Mac, one keystroke</title>
-<meta name="description" content="ordino is a free, open-source window manager for Mac. Press ⌥⌘A to arrange every window on the display, drag to snap, save workspaces. macOS 14 or later.">
+<meta name="description" content="ordino is a free, open-source window manager for Mac. Press ⌥⌘A to arrange every window on the display, ⌥⌘Z to undo. Works with multiple monitors, drag to snap, workspaces. macOS 14 or later.">
 <meta name="keywords" content="window manager for Mac, macOS window manager, tiling, window snapping, Rectangle alternative, menu bar app, open source">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ordino">
@@ -25,7 +25,7 @@
 <meta name="theme-color" content="#fbfaf7">
 <meta name="google-site-verification" content="dhFHIVSlQGpkz7e4Nm2p_6Je1LjnR1rNpfYIdbkN6Ek">
 <link rel="canonical" href="https://ordino-app.github.io/ordino/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "ordino", "description": "A free, open-source macOS menu bar app that arranges every window on a display with one keystroke, with drag-to-snap, workspaces and custom grids.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 14 or later", "url": "https://ordino-app.github.io/ordino/", "downloadUrl": "https://github.com/ordino-app/ordino/releases", "image": "https://ordino-app.github.io/ordino/og-image.png", "screenshot": "https://ordino-app.github.io/ordino/media/settings-custom.webp", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Samuel Šugra", "url": "https://github.com/xsugra"}, "sameAs": ["https://github.com/ordino-app/ordino"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "ordino", "description": "A free, open-source macOS menu bar app that arranges every window on a display with one keystroke, with undo, multiple-monitor support, drag-to-snap, workspaces and custom grids.", "featureList": ["Arrange every window on a display with one keystroke (⌥⌘A)", "Undo an arrange (⌥⌘Z)", "Multiple monitors: each display keeps its own layout, restored when a monitor is plugged in or out", "Move a window to the next or previous display", "Drag-to-snap halves, corners and thirds", "Workspaces that reopen apps", "Custom grids"], "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 14 or later", "url": "https://ordino-app.github.io/ordino/", "downloadUrl": "https://github.com/ordino-app/ordino/releases", "image": "https://ordino-app.github.io/ordino/og-image.png", "screenshot": "https://ordino-app.github.io/ordino/media/settings-custom.webp", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Samuel Šugra", "url": "https://github.com/xsugra"}, "sameAs": ["https://github.com/ordino-app/ordino"]}</script>
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
 <!-- Fonts are self-hosted (SIL OFL, see fonts/OFL-*.txt), so no visitor IP goes to Google. -->
@@ -381,7 +381,7 @@
     #faq, footer.closing { height: auto; min-height: calc(var(--h, 1) * 100svh); }
   }
 
-  /* the FAQ on a laptop: the six answers in two columns beside the head, so they sit in one screen at 800 tall */
+  /* the FAQ on a laptop: the eight answers in two columns beside the head, so they sit in one screen at 800 tall */
   @media (min-width: 1280px) and (max-height: 860px) {
     #faq .faq__head { grid-column: 1 / span 4; }
     #faq .faq { grid-column: 5 / -1; display: grid; grid-template-columns: subgrid; align-content: start; }
@@ -642,8 +642,8 @@
         </article>
         <article class="card card--open span-4 m-nolift feat">
           <svg class="fv" viewBox="0 0 160 96" role="img" aria-label="A landscape and a portrait display, each split in halves"><rect x="0" y="14" width="100" height="68" rx="9" fill="#2b2d31"/><rect x="6" y="20" width="42" height="56" rx="4" fill="#d9653b"/><rect x="52" y="20" width="42" height="56" rx="4" fill="#edeae4"/><rect x="110" y="0" width="50" height="96" rx="9" fill="#2b2d31"/><rect x="115" y="5" width="40" height="41" rx="4" fill="#d9653b"/><rect x="115" y="50" width="40" height="41" rx="4" fill="#edeae4"/></svg>
-          <h3>Window halves on portrait monitors</h3>
-          <p>Portrait displays get top and bottom halves. Plug a monitor in or out and each one gets its last layout back.</p>
+          <h3>Works across multiple monitors</h3>
+          <p>Each display keeps its own layout. Plug a monitor in or out and each one gets it back. <span class="kbd">⌃⌥⌘→</span> sends a window to the next display; portrait displays get top and bottom halves.</p>
         </article>
         <article class="card card--open span-4 m-nolift feat">
           <svg class="fv" viewBox="0 0 160 96" role="img" aria-label="An ordino link"><rect width="160" height="96" rx="10" fill="#2b2d31"/><text x="80" y="55" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="16" fill="#edeae4">ordino://arrange</text></svg>
@@ -723,8 +723,10 @@
   <section class="section" id="faq" aria-labelledby="faq-h">
     <div class="wrap">
       <div class="grid">
-        <div class="section-head span-5 faq__head"><h2 id="faq-h">Questions about ordino</h2><p>Privacy, requirements and other window managers.</p><img class="faq__icon" src="media/app-icon.webp" alt="The ordino app icon" width="128" height="128" loading="lazy"></div>
+        <div class="section-head span-5 faq__head"><h2 id="faq-h">Questions about ordino</h2><p>Monitors, undo, privacy and other window managers.</p><img class="faq__icon" src="media/app-icon.webp" alt="The ordino app icon" width="128" height="128" loading="lazy"></div>
         <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Does ordino work with more than one monitor?</h3><p>Yes. <span class="kbd">⌥⌘A</span> arranges the display under the pointer, or the one with the active window if you pick that in Settings. Each display keeps its own layout and gets it back when you plug a monitor in or out. <span class="kbd">⌃⌥⌘→</span> and <span class="kbd">⌃⌥⌘←</span> move a window to the next or previous display.</p></div>
+          <div class="faq__item"><h3>Can I undo an arrange?</h3><p>Yes. <span class="kbd">⌥⌘Z</span> puts every window back where it was. A run of quick presses is one step, and ordino keeps the last 20.</p></div>
           <div class="faq__item"><h3>Does the app record my screen?</h3><p>No. It uses only the Accessibility permission, to read window positions and move windows. There are no analytics and nothing leaves your Mac.</p></div>
           <div class="faq__item"><h3>Which Macs does the app run on?</h3><p>Macs with macOS 14 Sonoma or later, Apple silicon and Intel. The app is universal and about 3.6 MB.</p></div>
           <div class="faq__item"><h3>What does the app cost?</h3><p>Nothing. ordino is free and needs no account.</p></div>
