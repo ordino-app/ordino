@@ -176,8 +176,11 @@
   .scr--6 { grid-template: 1fr 1fr / 1fr 1fr 1fr; }
   .scr--uw { --ar: 32 / 10; grid-template: 1fr / 2fr 3fr 2fr; }
   .scr--pt { --ar: 10 / 16; grid-template: 3fr 2fr 2fr / 1fr; }
-  .lay--count { flex-wrap: wrap; align-content: center; gap: var(--s-3); }
-  .lay--count .scr { --sh: 70px; }
+  /* five screens as a centred 3 + 2: six half-screen columns, each screen spans two, the second row starts one column in */
+  .lay--count { display: grid; grid-template-columns: repeat(6, calc(var(--sh) * .8)); justify-content: center; align-content: center; gap: var(--s-3); }
+  .lay--count > .lay__col { grid-column: auto / span 2; }
+  .lay--count > .lay__col:nth-child(4) { grid-column: 2 / span 2; }
+  .lay--count { --sh: 70px; }
   .lay__col { display: grid; justify-items: center; gap: var(--s-2); }
   .lay__n { font: 500 13px/1 var(--font-text); color: var(--ground-ink, #2a2622); }
   .slot { display: grid; place-items: center; gap: 4px; font: 500 12px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; color: #2b2d31; }
@@ -200,7 +203,7 @@
   @media (max-width: 639px) {
     #layouts .panel { --p-h: 180px; }
     .lay { padding: var(--s-4); gap: var(--s-3); }
-    .lay--count .scr { --sh: 46px; } .lay--primary .scr { --sh: 118px; } .lay--next .scr { --sh: 52px; }
+    .lay--count { --sh: 46px; } .lay--primary .scr { --sh: 118px; } .lay--next .scr { --sh: 52px; }
     .scr--uw { --sh: 54px !important; } .lay--fit .scr--pt { --sh: 110px; } .lay--fit .scr--uw { --sh: 46px !important; }
     .keys span { min-width: 30px; height: 30px; font-size: 14px; }
     .lay--primary { padding-bottom: 60px; } .chip { bottom: var(--s-4); }
@@ -230,6 +233,8 @@
   @media (max-width: 379px) { .nav__logo img { height: 19px; width: auto; } .nav:not(.is-open) .nav__actions .btn { padding-inline: var(--s-3); } }
   .hero--centred .hero__lead { color: var(--ink); }
   .faq__head { align-self: start; align-content: start; }
+  /* a desktop: the heading and icon stay in view while the answers scroll past them */
+  @media (min-width: 1024px) { .faq__head { position: sticky; top: calc(var(--nav) + var(--s-6)); } }
   .faq__icon { width: 128px; height: 128px; margin-top: var(--s-6); }
   @media (max-width: 639px) { .faq__icon { width: 80px; height: 80px; } }
   @media (min-width: 640px) and (max-width: 1023px) {
@@ -237,7 +242,7 @@
     #layouts .panel { --p-h: calc(100svh - 500px); }
     .hero__window > .desk { aspect-ratio: 16 / 10; }
     #layouts .lay { flex-wrap: wrap; align-content: center; }
-    #layouts .lay--count .scr { --sh: 60px; } #layouts .lay--primary .scr { --sh: 200px; } #layouts .lay--next .scr { --sh: 84px; }
+    #layouts .lay--count { --sh: 60px; } #layouts .lay--primary .scr { --sh: 200px; } #layouts .lay--next .scr { --sh: 84px; }
     #layouts .lay--fit .scr--uw { --sh: 88px; } #layouts .lay--fit .scr--pt { --sh: 240px; }
     html #install .panel { --p-h: calc((200svh - 312px) / 3 - 205px); }
   }
@@ -307,7 +312,7 @@
   @media (max-width: 479px) {
     #layouts .panel { --p-h: 172px; }
     .lay--count { gap: var(--s-2) var(--s-3); }
-    .lay--count .scr { --sh: 40px; }
+    .lay--count { --sh: 40px; }
     .lay--next .scr { --sh: 46px; } .lay__row { gap: var(--s-2); }
     .lay .keys span { min-width: 28px; height: 28px; font-size: 13px; }
   }
@@ -362,6 +367,11 @@
   .feat { display: flex; flex-direction: column; gap: var(--s-3); }
   .feat h3 { font-size: 18px; } .feat p { color: var(--ink); }
   .fv { display: block; width: 100%; max-width: 220px; height: auto; }
+  /* every card's picture is one height, so the six headings sit on two straight lines; the snap bar strip
+     sits centred on its dark ground, like the drawn screens beside it */
+  .feat > .fv { width: auto; height: 132px; max-width: 100%; align-self: flex-start; }
+  .feat > .fv-shot { height: 132px; object-fit: contain; }
+  @media (max-width: 639px) { .feat > .fv, .feat > .fv-shot { height: 98px; } }
   @media (max-width: 1023px) { #features .feat { grid-column: auto / span 6; } }
   @media (max-width: 639px) { #features .feat { grid-column: 1 / -1; } #features .fv { max-width: 164px; } #features .feat { gap: var(--s-2); } }
 
@@ -374,11 +384,6 @@
     html footer.closing .close__word { margin-top: var(--s-7); }
     html main > #statement { height: auto; min-height: 0; }
     html main > #statement > .wrap { height: auto; }
-  }
-
-  /* a short laptop screen (1280 and up, under 900 tall): the FAQ and the close grow with what they hold */
-  @media (min-width: 1280px) and (max-height: 860px) {
-    #faq, footer.closing { height: auto; min-height: calc(var(--h, 1) * 100svh); }
   }
 
   /* the FAQ on a laptop: the eight answers in two columns beside the head, so they sit in one screen at 800 tall */

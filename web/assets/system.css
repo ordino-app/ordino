@@ -244,7 +244,9 @@ main > :is(section, .section).g2 > :is(.wrap, .container) > :is(.group, .fill) {
   main > :is(section, .section).g2 > .wrap > .group > .grid:last-child { align-self: stretch; flex: 1 1 auto; min-height: 0; }
 }
 .group > .fill { flex: 1 1 0; min-height: 0; }
-@media (min-width: 640px) and (max-width: 1279px) {
+/* from the tablet up a section is at least its screens and grows with its content: a fixed height laid
+   the FAQ over the close on a 1440x900 laptop and the feature cards over the statement at 1280x720 */
+@media (min-width: 640px) {
   main > :is(section, .section):not(.hero, .section--hero), footer.closing {
     height: auto; min-height: calc(var(--h, 1) * 100vh); min-height: calc(var(--h, 1) * 100svh);
   }
@@ -300,11 +302,10 @@ main > :is(.hero, .section--hero) {
 :is(.hero, .section--hero) > .wrap > .hero-text { min-height: 0; }
 /* a phone: the hero is at least the first screen and grows when a short phone (320x640) cannot hold its
    words, buttons and picture, so nothing of it lies over the next section or under the header */
-@media (max-width: 639px) {
-  main > :is(.hero, .section--hero) { height: auto; min-height: 100vh; min-height: 100svh; }
-  main > :is(.hero, .section--hero):has(> :is(.wrap, .container)) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; grid-auto-rows: auto; }
-  main > :is(.hero, .section--hero) > :is(.wrap, .container) { height: auto; }
-}
+/* (every width: a short laptop, 1280x720 or 1366x768, laid the hero's window 20 to 74px over the next section) */
+main > :is(.hero, .section--hero) { height: auto; min-height: 100vh; min-height: 100svh; }
+main > :is(.hero, .section--hero):has(> :is(.wrap, .container)) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; grid-auto-rows: auto; }
+main > :is(.hero, .section--hero) > :is(.wrap, .container) { height: auto; }
 :is(.hero, .section--hero) > .wrap > .hero-strip { grid-row: 2; max-height: 96px; }
 @media (max-width: 639px) { :is(.hero, .section--hero) > .wrap > .hero-strip { display: none; } }
 .section--hero .section-head { max-width: 860px; }
