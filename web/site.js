@@ -3,7 +3,7 @@
 //    shortcut), and again when the pointer or the focus enters the frame. Under Reduce Motion the scattered
 //    desk cross-fades into the arranged one instead of moving.
 // 2. The download links: the static href points at 0.2.0-beta.1; the update feed (same origin) upgrades the
-//    href and the version label to the newest release. Without script or feed the static link stays.
+//    href to the newest release. Without script or feed the static link stays.
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const desk = document.querySelector('[data-desk]');
 if (desk) {
@@ -36,7 +36,6 @@ if (desk) {
 }
 
 const FEED = 'https://ordino-app.github.io/ordino-updates/appcast.xml';
-const SPARKLE = 'http://www.andymatuschak.org/xml-namespaces/sparkle';
 (async () => {
   try {
     const res = await fetch(FEED, { cache: 'no-cache' });
@@ -46,12 +45,7 @@ const SPARKLE = 'http://www.andymatuschak.org/xml-namespaces/sparkle';
     const enc = item?.querySelector('enclosure');
     const url = enc?.getAttribute('url');
     if (!url || !/^https:\/\//.test(url)) return;
-    const version = item.getElementsByTagNameNS(SPARKLE, 'shortVersionString')[0]?.textContent?.trim()
-      || enc.getAttributeNS(SPARKLE, 'shortVersionString') || '';
-    const bytes = Number(enc.getAttribute('length')) || 0;
     document.querySelectorAll('a[data-download]').forEach(a => { a.href = url; });
-    const label = document.querySelector('[data-dl-label]');
-    if (label && version) label.textContent = `Version ${version}` + (bytes ? ` · ${(bytes / 1e6).toFixed(1)} MB` : '');
   } catch { /* offline or blocked: the static link stays */ }
 })();
 
