@@ -9,7 +9,11 @@ Status: `[x]` done · `[~]` in progress · `[ ]` not started. Keep this file cur
   that aren't running (in the background), waits up to ~6 s for their windows, and puts window i of each app into its
   i-th slot on the display under the mouse. Settings › Layouts › Workspaces: rename, per-workspace shortcut, apply,
   delete. Stored as JSON in UserDefaults (`workspaces`).
-  - Ideas: remember a preferred display, include apps' window titles to match the right window, launch arguments.
+  - Done: a workspace remembers the display it was saved on and applies there when it is connected (else on
+    the display under the mouse, with a note in the HUD); Settings › Layouts › Workspaces can switch it to
+    "Display under the pointer". Window titles are saved too: a window with a slot's title goes to that slot,
+    the rest fill the other slots front to back (`WindowMatching`, tested). Older workspaces work as before.
+  - Ideas: launch arguments.
 - [x] **2. Re-arrange when displays change.** After a monitor is connected or disconnected (2 s debounce), every
   display ordino arranged before gets its last layout again (`AppDelegate.displaysChanged`). Toggle in Settings ›
   General › Displays (on by default). The layout memory is in-memory only: after relaunching ordino a display is

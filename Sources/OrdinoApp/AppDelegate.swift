@@ -220,8 +220,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard AccessibilityPermission.isTrusted else { return showOnboarding() }
         Task {
             switch await workspaces.apply(ws) {
-            case .placed(let n, let missing):
+            case .placed(let n, let missing, let displayMissing):
                 var text = "\(ws.name) · \(n) window\(n == 1 ? "" : "s")"
+                if let displayMissing { text += " · \(displayMissing) isn't connected" }
                 if !missing.isEmpty { text += " · not installed: \(missing.joined(separator: ", "))" }
                 hud.show(text)
             case .nothingToPlace:
