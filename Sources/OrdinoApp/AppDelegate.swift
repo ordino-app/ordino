@@ -128,7 +128,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             coordinator.spaceID = Spaces.activeSpaceID()
             let outcome = await coordinator.perform(action, focusedID: focusedID, primaryID: primaryID, display: area)
             backend.windowLimit = nil
-            if case .arranged(let r) = outcome, let id = target?.id { lastLayouts[id] = r.layout }
+            if case .arranged(let r) = outcome, let id = target?.id { settings.lastLayoutPerDisplay[id] = r.layout }
             if let target { await applyAppRules(on: target) }
             settings.preferredLayouts = coordinator.preferredLayouts
             if let text = message(for: outcome) { hud.show(text) }
@@ -300,8 +300,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: - Displays connected or disconnected
 
-    /// Last layout ordino applied on each display (by display UUID), for re-arranging after a display change.
-    private var lastLayouts: [String: LayoutID] = [:]
     private var displayChangeTask: Task<Void, Never>?
 
     private func observeDisplayChanges() {
@@ -316,13 +314,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// arranged before back into its last layout. Displays ordino never arranged are left alone.
     private func displaysChanged() {
         displayChangeTask?.cancel()
-        guard settings.rearrangeOnDisplayChange, AccessibilityPermission.isTrusted, !lastLayouts.isEmpty else { return }
+        guard settings.rearrangeOnDisplayChange, AccessibilityPermission.isTrusted,
+            !settings.lastLayoutPerDisplay.isEmpty
+        else { return }
         displayChangeTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(2))
             guard let self, !Task.isCancelled else { return }
             var arranged = 0
             for info in Displays.all() {
-                guard let layout = lastLayouts[info.uuid] else { continue }
+                guard let layout = settings.lastLayoutPerDisplay[info.uuid] else { continue }
                 let display = DisplaySnapshot(id: info.uuid, name: info.name, visibleFrame: info.visibleFrame)
                 if case .arranged = await coordinator.perform(
                     .layout(layout), focusedID: nil, display: layoutArea(for: display))
