@@ -159,3 +159,11 @@ if [ -n "$TAP_REPO" ] && [ -n "$UPDATES_REPO" ]; then
   fi
   rm -rf "$tap_work"
 fi
+
+# The published zip is all that is needed now. A loose ordino.app left in the runner's work folder gets
+# registered by Spotlight and Launch Services as a second copy of the app (and can catch ordino:// links).
+if [ "$DRY_RUN" != 1 ]; then
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$APP" || true
+  rm -rf "$APP"
+  log "Removed the built app; the release zip is in $DIST"
+fi
