@@ -52,17 +52,6 @@ Status: `[x]` done · `[~]` in progress · `[ ]` not started. Keep this file cur
 - [x] 11. Welcome window lists the basic shortcuts (read live from the user's settings) and where everything is.
 - [x] Middle display halves: an edge shared with another display snaps after resting there ~0.35 s.
 
-## Project / ops follow-ups
-
-- [ ] Ask Sociálna poisťovňa and Finančná správa in writing about Buy Me a Coffee donations (question text in the
-      owner's local NAVOD-open-source.md). Don't withdraw payouts before the answer.
-- [ ] Back up `~/.config/ordino` (Sparkle key, signing keychain, both deploy keys) to an encrypted image.
-- [ ] Homebrew: the first automatic cask bump runs on the next release; check ordino-app/homebrew-tap afterwards.
-- [ ] Old bridges: xsugra/ordino-updates (static appcast), xsugra/ordino and xsugra/ordino-web (redirects).
-      Keep 6–12 months, then archive. xsugra/ordino-private keeps the old private history.
-- [ ] Optional: ask GitHub Support to purge cached commits with the old email in closed PRs of
-      xsugra/ordino-private and xsugra/gitlab-code-reviews.
-
 ## Progress log
 
 - 2026-11-22: roadmap written; item 3 confirmed already shipped. Items 2 and 4 (first version) landed on
