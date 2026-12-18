@@ -260,19 +260,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Windows already put in place by a rule; new windows of a ruled app are placed once, then left to the user.
     private var placedByRule: Set<WindowID> = []
 
+    /// Watches running ruled apps for new windows, so a window that opens in the background is placed at once.
+    private let windowCreation = WindowCreationObserver()
+
     private func observeRuledApps() {
         let center = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didActivateApplicationNotification] {
             center.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
                 let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
                 let bundleID = app?.bundleIdentifier
-                MainActor.assumeIsolated { self?.placeNewWindows(of: bundleID) }
+                MainActor.assumeIsolated {
+                    self?.syncWindowCreationObserver()
+                    self?.placeNewWindows(of: bundleID)
+                }
             }
         }
+        center.addObserver(forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main) {
+            [weak self] _ in
+            MainActor.assumeIsolated { self?.syncWindowCreationObserver() }
+        }
+        windowCreation.onWindowCreated = { [weak self] pid in
+            self?.placeNewWindows(of: NSRunningApplication(processIdentifier: pid)?.bundleIdentifier)
+        }
+        syncWindowCreationObserver()
     }
 
-    /// Puts windows of a ruled app that ordino hasn't placed yet in their place. Runs when the app launches or
-    /// comes to the front (a new window brings its app forward), retrying briefly while a launch opens its window.
+    /// Observes new windows of exactly the running apps that have a rule.
+    private func syncWindowCreationObserver() {
+        guard !settings.appRules.isEmpty, AccessibilityPermission.isTrusted else {
+            return windowCreation.observe(pids: [])
+        }
+        let pids = NSWorkspace.shared.runningApplications.compactMap { app -> pid_t? in
+            guard let id = app.bundleIdentifier, settings.appRules[id] != nil else { return nil }
+            return app.processIdentifier
+        }
+        windowCreation.observe(pids: Set(pids))
+    }
+
+    /// Puts windows of a ruled app that ordino hasn't placed yet in their place. Runs when the app launches,
+    /// comes to the front or opens a window, retrying briefly while a launch opens its window.
     private func placeNewWindows(of bundleID: String?) {
         guard let bundleID, settings.appRules[bundleID] != nil, AccessibilityPermission.isTrusted else { return }
         Task {
@@ -393,6 +419,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu?.setVisible(settings.showMenuBarIcon)
         menu?.refresh()
         syncDragSnap()
+        syncWindowCreationObserver()
     }
 
     /// Re-syncs whenever an app-level setting changes.
