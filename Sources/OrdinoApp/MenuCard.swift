@@ -30,7 +30,7 @@ struct MenuCard: View {
                     preview: preview,
                     onPick: preview.plan.layout == .masterStack ? onPickPrimary : nil
                 )
-                .frame(height: 158)
+                .frame(height: Self.previewHeight(for: preview.display.visibleFrame))
                 .contentShape(Rectangle())
                 .onTapGesture { if preview.plan.layout != .masterStack { onArrange(preview.plan.layout) } }
                 .accessibilityElement(children: .ignore)
@@ -39,6 +39,7 @@ struct MenuCard: View {
                 .modifier(PrimaryActions(preview: preview, onPick: onPickPrimary))
                 LayoutPicker(
                     candidates: (model.preview ?? preview).plan.candidates,
+                    area: preview.display.visibleFrame,
                     current: model.hoveredLayout ?? (model.preview ?? preview).plan.layout,
                     windowCount: preview.windowIDs.count,
                     onArrange: onArrange,
@@ -76,6 +77,9 @@ struct MenuCard: View {
                 .lineLimit(1)
         }
     }
+
+    /// A portrait display gets a taller miniature, so its windows are as legible as on a landscape one.
+    static func previewHeight(for area: Rect) -> CGFloat { area.w >= area.h ? 158 : 236 }
 
     static func subtitle(_ p: ArrangeCoordinator.Preview) -> String {
         let n = p.windowIDs.count
@@ -236,6 +240,8 @@ struct MiniWindow: View {
 /// The layout alternatives, styled like a native segmented control.
 struct LayoutPicker: View {
     let candidates: [LayoutID]
+    /// The display's usable area: icons take its orientation and the slots the layout makes there.
+    let area: Rect
     let current: LayoutID
     let windowCount: Int
     let onArrange: (LayoutID) -> Void
@@ -248,7 +254,7 @@ struct LayoutPicker: View {
                 Button {
                     onArrange(layout)
                 } label: {
-                    Image(nsImage: ActionIcons.image(for: layout, windowCount: windowCount))
+                    Image(nsImage: ActionIcons.image(for: layout, windowCount: windowCount, area: area))
                         .renderingMode(.template)
                         .foregroundStyle(selected ? Color.ordino : Color.secondary)
                         .frame(maxWidth: .infinity, minHeight: 26)

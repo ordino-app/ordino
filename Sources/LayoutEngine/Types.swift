@@ -97,6 +97,9 @@ public struct LayoutPreferences: Sendable, Hashable, Codable {
     public var minComfortableCell: Size = Size(w: 480, h: 320)
     /// Ultrawide: use one column per window when each column is at least this wide.
     public var ultrawideColumnMinWidth: Double = 800
+    /// Columns or rows whose windows would be longer than this many times their width (slivers, e.g. three
+    /// columns on a portrait display) are not offered as an alternative.
+    public var maxEvenSplitAspect: Double = 4.0
 
     public init() {}
 
