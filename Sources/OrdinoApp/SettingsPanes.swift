@@ -330,6 +330,17 @@ struct LayoutsPane: View {
                             }
                             .fixedSize()
                         }
+                        if Spaces.activeSpaceID() != nil {
+                            Toggle(
+                                "Apply when switching to this Space",
+                                isOn: Binding(
+                                    get: { ws.spaceID != nil && ws.spaceID == Spaces.activeSpaceID() },
+                                    set: { ws.spaceID = $0 ? Spaces.activeSpaceID() : nil }))
+                            if let bound = ws.spaceID, bound != Spaces.activeSpaceID() {
+                                Text("Applied on another Space. Turn on here to move it to this Space.")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
                         HStack(spacing: 10) {
                             KeyboardShortcuts.Recorder(for: ws.shortcutName)
                             Button("Apply") { app.applyWorkspace(ws.id) }
@@ -343,7 +354,7 @@ struct LayoutsPane: View {
                 SectionTitle("Workspaces", symbol: "square.grid.2x2")
             } footer: {
                 Footnote(
-                    "A workspace remembers where each app's windows are on a display, and which window is which by its title. Applying it opens apps that aren't running and puts their windows back, on the display it was saved on (or the one under the pointer when that display isn't connected)."
+                    "A workspace remembers where each app's windows are on a display, and which window is which by its title. Applying it opens apps that aren't running and puts their windows back, on the display it was saved on (or the one under the pointer when that display isn't connected). A workspace tied to a Space is applied each time you switch to that Space, to the windows already open there."
                 )
             }
         }

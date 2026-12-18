@@ -37,6 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         observeSettings()
         observeDisplayChanges()
         observeRuledApps()
+        observeSpaceChanges()
         workspaces.registerShortcuts { [weak self] in self?.applyWorkspace($0) }
         registerCustomLayoutShortcuts()
         dragSnap = DragSnapController(settings: settings, windowActions: windowActions) { [weak self] outcome in
@@ -215,11 +216,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: - Workspaces
 
-    func applyWorkspace(_ id: UUID) {
+    func applyWorkspace(_ id: UUID, launchMissing: Bool = true) {
         guard let ws = settings.workspaces.first(where: { $0.id == id }) else { return }
         guard AccessibilityPermission.isTrusted else { return showOnboarding() }
         Task {
-            switch await workspaces.apply(ws) {
+            switch await workspaces.apply(ws, launchMissing: launchMissing) {
             case .placed(let n, let missing, let displayMissing):
                 var text = "\(ws.name) · \(n) window\(n == 1 ? "" : "s")"
                 if let displayMissing { text += " · \(displayMissing) isn't connected" }
@@ -229,6 +230,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 hud.show("\(ws.name) · no windows to place")
             }
         }
+    }
+
+    // MARK: Workspaces bound to a Space
+
+    /// The Space ordino last saw as active, so only a real switch applies a workspace.
+    private var lastSpaceID: String?
+
+    private func observeSpaceChanges() {
+        lastSpaceID = Spaces.activeSpaceID()
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.spaceChanged() }
+        }
+    }
+
+    /// Applies the workspace bound to the Space the user just switched to, placing only windows already open.
+    private func spaceChanged() {
+        let space = Spaces.activeSpaceID()
+        guard let space, space != lastSpaceID else { return }
+        lastSpaceID = space
+        guard AccessibilityPermission.isTrusted,
+            let ws = settings.workspaces.first(where: { $0.spaceID == space })
+        else { return }
+        applyWorkspace(ws.id, launchMissing: false)
     }
 
     func applyCustomLayout(_ id: UUID) {
