@@ -87,6 +87,8 @@ swift build
 swift test
 ```
 
+End-to-end checks against real windows and the release checklist: [docs/TESTING.md](docs/TESTING.md).
+
 ## Try the prototype
 
 The app that runs the command (Terminal, iTerm, ...) needs **Accessibility** access:
