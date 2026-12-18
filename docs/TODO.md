@@ -24,8 +24,9 @@ Status: `[x]` done · `[~]` in progress · `[ ]` not started. Keep this file cur
   - Done: layouts use the largest free part of the display next to ruled windows (`FreeArea`, tested), unless
     less than 400x300 pt would be left.
   - Done: windows of a ruled app are placed when the app launches or comes to the front, once per window
-    (`placeNewWindows`); afterwards the user may move them. A window opened without activating its app waits
-    for the next arrange (an AXObserver for kAXWindowCreatedNotification would catch it immediately).
+    (`placeNewWindows`); afterwards the user may move them. A window opened without activating its app is
+    placed at once too: an AXObserver for `AXWindowCreated` watches each running ruled app
+    (`WindowCreationObserver`).
 - [x] **5. Drag to the screen edge to snap** (like Windows / Rectangle). `DragSnap.swift` + `SnapZone` (tested):
   left/right edge = half, top = maximize, corners = quarters, bottom edge = nothing (Dock). Translucent preview
   panel while dragging, ⌘ disables it, ignored apps skipped, off while another window manager runs.
