@@ -220,7 +220,8 @@ final class MenuController: NSObject, NSMenuDelegate {
             let layouts = NSMenu()
             for layout in preview.plan.candidates {
                 let entry = item(layout.description) { [weak self] in self?.arrange(layout) }
-                entry.image = ActionIcons.image(for: layout, windowCount: preview.windowIDs.count)
+                entry.image = ActionIcons.image(
+                    for: layout, windowCount: preview.windowIDs.count, area: preview.display.visibleFrame)
                 entry.state = layout == preview.plan.layout ? .on : .off
                 layouts.addItem(entry)
             }

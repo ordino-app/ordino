@@ -28,9 +28,15 @@
                 }
                 for appearance in [NSAppearance.Name.aqua, .darkAqua] {
                     let suffix = appearance == .aqua ? "light" : "dark"
-                    for (name, layout, count) in [("3", LayoutID.masterStack, 3), ("7", .grid, 7)] {
+                    let portrait = Rect(x: 0, y: 0, w: 1440, h: 2535)
+                    let cards: [(String, LayoutID, Int, Rect?)] = [
+                        ("3", .masterStack, 3, nil), ("7", .grid, 7, nil),
+                        ("portrait-3", .rows, 3, portrait), ("portrait-3-master", .masterStack, 3, portrait),
+                        ("portrait-2", .rows, 2, portrait), ("portrait-5", .grid, 5, portrait),
+                    ]
+                    for (name, layout, count, area) in cards {
                         let model = MenuCardModel()
-                        model.preview = samplePreview(layout: layout, count: count)
+                        model.preview = samplePreview(layout: layout, count: count, area: area)
                         let card = MenuCard(
                             model: model, arrangeShortcut: "⌥⌘A", onArrange: { _ in }, onHover: { _ in },
                             onPickPrimary: { _ in }
@@ -94,8 +100,11 @@
         }
 
         /// A preview with real installed apps on the first display (for its wallpaper).
-        private static func samplePreview(layout: LayoutID, count: Int) -> ArrangeCoordinator.Preview? {
-            guard let display = Displays.all().first else { return nil }
+        /// - Parameter area: the display's usable area; the first display's when nil.
+        private static func samplePreview(layout: LayoutID, count: Int, area: Rect? = nil)
+            -> ArrangeCoordinator.Preview?
+        {
+            guard let visible = area ?? Displays.all().first?.visibleFrame else { return nil }
             // Neutral sample apps (no real app icons or names in published images).
             let apps: [(String, String)] = [
                 ("Code Editor", "sample.editor"), ("Browser", "sample.browser"), ("Notes", "sample.notes"),
@@ -104,16 +113,16 @@
             ]
             // A neutral sample display: no personal wallpaper or monitor name in published images.
             let snapshot = DisplaySnapshot(
-                id: "sample", name: "Built-in Retina Display", visibleFrame: display.visibleFrame)
+                id: "sample", name: area == nil ? "Built-in Retina Display" : "Portrait Display", visibleFrame: visible)
             let windows = (0..<count).map {
-                WindowInfo(id: WindowID($0 + 1), frame: display.visibleFrame, isFocused: $0 == 0)
+                WindowInfo(id: WindowID($0 + 1), frame: visible, isFocused: $0 == 0)
             }
             var prefs = LayoutPreferences()
             prefs.gap = 10
             prefs.outerPadding = .init(all: 10)
             guard
                 let plan = LayoutEngine().plan(
-                    LayoutContext(area: display.visibleFrame, windows: windows, preferences: prefs), layout: layout)
+                    LayoutContext(area: visible, windows: windows, preferences: prefs), layout: layout)
             else { return nil }
             let ids = windows.map(\.id)
             return ArrangeCoordinator.Preview(

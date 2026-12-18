@@ -40,7 +40,23 @@ struct Strategies {
         case (6, _): list = [.grid, .masterStack, .bsp]
         default: list = [.grid, .masterStack]
         }
-        return list.filter { $0.supports(count: n) }
+        // The first choice always stays; alternatives that would turn windows into slivers don't.
+        return list.filter { $0.supports(count: n) }.enumerated()
+            .filter { index, layout in index == 0 || !isSliver(layout, count: n, area: area) }
+            .map(\.element)
+    }
+
+    /// Whether an even split (columns or rows) of `area` into `n` windows makes them slivers.
+    func isSliver(_ layout: LayoutID, count n: Int, area: Rect) -> Bool {
+        let gaps = prefs.gap * Double(n - 1)
+        let size: (w: Double, h: Double)
+        switch layout {
+        case .columns: size = ((area.w - gaps) / Double(n), area.h)
+        case .rows: size = (area.w, (area.h - gaps) / Double(n))
+        default: return false
+        }
+        guard size.w > 0, size.h > 0 else { return true }
+        return max(size.w, size.h) / min(size.w, size.h) > prefs.maxEvenSplitAspect
     }
 
     /// The tree for `layout` with exactly `n` leaves.
@@ -71,8 +87,12 @@ struct Strategies {
                 weights: [r, 1 - r])
 
         case .grid:
-            let (cols, rows) = gridDimensions(count: n, area: area)
-            return gridTree(count: n, cols: cols, rows: rows)
+            // A portrait display gets the landscape grid turned 90°: sized on the transposed area, built as
+            // columns of rows (6 windows: 3x2 on landscape, 2x3 on portrait; 5: rows of 3+2 / columns of 3+2).
+            let portrait = area.h > area.w
+            let sized = portrait ? Rect(x: area.y, y: area.x, w: area.h, h: area.w) : area
+            let (cols, rows) = gridDimensions(count: n, area: sized)
+            return gridTree(count: n, cols: cols, rows: rows, transposed: portrait)
 
         case .bsp:
             return bspTree(count: n, axis: axis)
@@ -104,15 +124,16 @@ struct Strategies {
         return best
     }
 
-    /// Rows of columns. Windows are spread evenly over the rows so there is
+    /// Rows of columns (or, `transposed`, columns of rows). Windows are spread evenly over the rows so there is
     /// never a lonely full-width window at the bottom (7 -> 3, 2, 2).
-    func gridTree(count n: Int, cols: Int, rows: Int) -> LayoutNode {
+    func gridTree(count n: Int, cols: Int, rows: Int, transposed: Bool = false) -> LayoutNode {
         let rows = max(1, min(rows, n))
         let base = n / rows
         let extra = n % rows
-        let rowNodes = (0..<rows).map { r in LayoutNode.even(.horizontal, count: base + (r < extra ? 1 : 0)) }
+        let inLine: Axis = transposed ? .vertical : .horizontal
+        let rowNodes = (0..<rows).map { r in LayoutNode.even(inLine, count: base + (r < extra ? 1 : 0)) }
         if rowNodes.count == 1 { return rowNodes[0] }
-        return .split(.vertical, rowNodes, weights: Array(repeating: 1, count: rowNodes.count))
+        return .split(inLine.flipped, rowNodes, weights: Array(repeating: 1, count: rowNodes.count))
     }
 
     /// First window takes half, the rest recurse into the other half with the
