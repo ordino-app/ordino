@@ -37,6 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         observeSettings()
         observeDisplayChanges()
         observeRuledApps()
+        observeSpaceChanges()
         workspaces.registerShortcuts { [weak self] in self?.applyWorkspace($0) }
         registerCustomLayoutShortcuts()
         dragSnap = DragSnapController(settings: settings, windowActions: windowActions) { [weak self] outcome in
@@ -125,7 +126,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task {
             let area = target.map(layoutArea(for:))
             backend.windowLimit = limit
-            coordinator.spaceID = Spaces.activeSpaceID()
+            // The Space on the display being arranged; the focused display may show another one.
+            coordinator.spaceID = target.map { Spaces.spaceID(onDisplay: $0.id) } ?? Spaces.activeSpaceID()
             let outcome = await coordinator.perform(action, focusedID: focusedID, primaryID: primaryID, display: area)
             backend.windowLimit = nil
             if case .arranged(let r) = outcome, let id = target?.id { settings.lastLayoutPerDisplay[id] = r.layout }
@@ -215,11 +217,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: - Workspaces
 
-    func applyWorkspace(_ id: UUID) {
+    func applyWorkspace(_ id: UUID, launchMissing: Bool = true) {
         guard let ws = settings.workspaces.first(where: { $0.id == id }) else { return }
         guard AccessibilityPermission.isTrusted else { return showOnboarding() }
         Task {
-            switch await workspaces.apply(ws) {
+            switch await workspaces.apply(ws, launchMissing: launchMissing) {
             case .placed(let n, let missing, let displayMissing):
                 var text = "\(ws.name) · \(n) window\(n == 1 ? "" : "s")"
                 if let displayMissing { text += " · \(displayMissing) isn't connected" }
@@ -228,6 +230,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .nothingToPlace:
                 hud.show("\(ws.name) · no windows to place")
             }
+        }
+    }
+
+    // MARK: Workspaces bound to a Space
+
+    /// The Spaces shown on the displays when ordino last looked, so only a Space that just appeared applies
+    /// its workspace.
+    private var visibleSpaces: Set<String> = []
+
+    private func observeSpaceChanges() {
+        visibleSpaces = Spaces.visibleSpaceIDs()
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.spaceChanged() }
+        }
+    }
+
+    /// Applies the workspaces tied to Spaces that just came into view on any display, placing only windows
+    /// already open. Every display has its own Space, so this doesn't rely on the focused display's alone.
+    private func spaceChanged() {
+        let now = Spaces.visibleSpaceIDs()
+        let appeared = now.subtracting(visibleSpaces)
+        visibleSpaces = now
+        guard !appeared.isEmpty, AccessibilityPermission.isTrusted else { return }
+        for ws in settings.workspaces {
+            if let space = ws.spaceID, appeared.contains(space) { applyWorkspace(ws.id, launchMissing: false) }
         }
     }
 

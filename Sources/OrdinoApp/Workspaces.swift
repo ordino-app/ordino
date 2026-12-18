@@ -26,6 +26,9 @@ struct Workspace: Codable, Identifiable, Equatable {
     var displayName: String? = nil
     /// Apply on the display under the pointer even though a saved display is known.
     var usePointerDisplay: Bool? = nil
+    /// The Mission Control Space this workspace is applied on automatically when the user switches to it
+    /// (nil = only when asked for).
+    var spaceID: String? = nil
 
     /// Whether applying uses the display under the pointer rather than the saved one.
     var followsPointer: Bool { displayUUID == nil || usePointerDisplay == true }
@@ -95,7 +98,9 @@ final class WorkspaceController {
 
     // MARK: Applying
 
-    func apply(_ ws: Workspace) async -> ApplyResult {
+    /// - Parameter launchMissing: open apps that aren't running and wait for their windows. Off when applying
+    ///   on a Space switch: only the windows already open are placed, without launching anything.
+    func apply(_ ws: Workspace, launchMissing: Bool = true) async -> ApplyResult {
         let saved = ws.followsPointer ? nil : Displays.all().first { $0.uuid == ws.displayUUID }
         guard let display = saved ?? Displays.underMouse() ?? Displays.all().first else { return .nothingToPlace }
         let displayMissing = ws.followsPointer || saved != nil ? nil : ws.displayName
@@ -104,7 +109,7 @@ final class WorkspaceController {
 
         // Open the apps that aren't running, in the background.
         for bundleID in needed.keys
-        where NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty {
+        where launchMissing && NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty {
             guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else {
                 missing.insert(bundleID)
                 continue
@@ -114,13 +119,18 @@ final class WorkspaceController {
             _ = try? await NSWorkspace.shared.openApplication(at: url, configuration: config)
         }
 
-        // Wait (up to ~6 s) until every app shows as many windows as it has slots.
+        // Wait until every app shows as many windows as it has slots: up to ~6 s for apps just opened, ~2 s on a
+        // Space switch (windows can still be animating in, e.g. out of full screen). Apps that aren't running
+        // and weren't opened have nothing to wait for.
+        let notRunning = Set(
+            needed.keys.filter { NSRunningApplication.runningApplications(withBundleIdentifier: $0).isEmpty })
         var windows: [String: [DiscoveredWindow]] = [:]
-        for attempt in 0..<24 {
+        for attempt in 0..<(launchMissing ? 24 : 8) {
             if attempt > 0 { try? await Task.sleep(for: .milliseconds(250)) }
             windows = Self.windowsByApp(Set(needed.keys))
             let ready = needed.allSatisfy { bundleID, slots in
-                missing.contains(bundleID) || windows[bundleID, default: []].count >= slots.count
+                missing.contains(bundleID) || notRunning.contains(bundleID)
+                    || windows[bundleID, default: []].count >= slots.count
             }
             if ready { break }
         }

@@ -53,7 +53,9 @@ Status: `[x]` done · `[~]` in progress · `[ ]` not started. Keep this file cur
     Raycast store extension (separate TypeScript repo). Links cover both use cases for now.
 - [x] 10. Spaces: layout choices remembered per Space (`Spaces.activeSpaceID` via CGSGetActiveSpace looked up at run
   time, `ArrangeCoordinator.spaceID`, falls back to the display-wide choice). Stage Manager: only on-screen windows
-  are arranged, so a stage's windows are what gets arranged. Per-Space workspaces are not done.
+  are arranged, so a stage's windows are what gets arranged. A workspace can be tied to a Space (Settings ›
+  Layouts › Workspaces): switching to that Space applies it to the windows already open there, without
+  launching apps (`AppDelegate.spaceChanged`).
 - [x] 11. Welcome window lists the basic shortcuts (read live from the user's settings) and where everything is.
 - [x] Middle display halves: an edge shared with another display snaps after resting there ~0.35 s.
 
