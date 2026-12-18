@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's new · ordino</title>
+<meta name="description" content="New features, fixes and improvements in each ordino release.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://ordino-app.github.io/ordino/changelog.html">
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+  :root { --bg: #fbfaf7; --ink: #1c1b19; --muted: #5f5b55; --line: #e4e0d8; --link: #bf4f29; --tag: #f3ede4; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #141312; --ink: #f2f0eb; --muted: #a8a39a; --line: #2d2b28; --link: #e98a64; --tag: #24221f; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Outfit, -apple-system, BlinkMacSystemFont, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 48px 16px 80px; }
+  h1 { font-size: clamp(32px, 6vw, 44px); line-height: 1.1; margin: 24px 0 8px; font-weight: 600; }
+  .release { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 8px; }
+  .release h2 { font-size: 26px; margin: 24px 0 0; font-weight: 600; }
+  .release time { color: var(--muted); font-size: 15px; }
+  h3 { font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 28px 0 4px; font-weight: 600; }
+  .muted { color: var(--muted); }
+  a { color: var(--link); text-underline-offset: 3px; }
+  ul { padding-left: 20px; } li { margin: 8px 0; }
+  kbd { font: inherit; font-size: .9em; background: var(--tag); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 48px 0 24px; }
+</style>
+</head>
+<body>
+<main>
+  <a href="./">← ordino</a>
+  <h1>What's new</h1>
+  <p class="muted">What changed in each release. ordino updates itself (Settings › Updates); with Homebrew, run <kbd>brew upgrade --cask ordino</kbd>.</p>
+
+  <section class="release" id="v0.2.0-beta.6" aria-labelledby="h-beta6">
+    <h2 id="h-beta6">0.2.0 beta 6</h2>
+    <time datetime="2026-12-18">18 December 2026</time>
+
+    <h3>New</h3>
+    <ul>
+      <li><strong>New windows go straight to their place.</strong> A window of an app with a placement rule is moved the moment it opens, even when the app stays in the background. Before, it waited until you switched to the app.</li>
+      <li><strong>Displays keep their layout across restarts.</strong> Each display remembers the last layout you arranged on it. When a monitor is connected again, its windows go back to that layout, even if ordino or your Mac restarted in between.</li>
+      <li><strong>Workspaces know their display and their windows.</strong> A workspace remembers the display it was saved on, or you can set it to use the display under the pointer (Settings › Workspaces › Display). Windows are matched by title, so two documents of the same app each go back to their own spot. If the saved display isn't connected, the workspace opens on the current one and tells you so.</li>
+      <li><strong>Workspaces can follow Spaces.</strong> Turn on “Apply when switching to this Space” and the workspace arranges itself every time you switch to that Space. Apps that aren't running are not launched for you.</li>
+    </ul>
+
+    <h3>Fixed</h3>
+    <ul>
+      <li><strong>Portrait displays.</strong> Three windows on a vertical monitor no longer offer three skinny columns, and three windows on a wide display no longer offer three thin rows. Two windows side by side on a portrait display are still offered.</li>
+      <li><strong>Grid on portrait displays.</strong> The grid is now the landscape grid turned on its side. Four windows get a 2×2 grid (before it was the same as Rows), five get columns of three and two (before: rows of 2, 1, 1, 1).</li>
+      <li>The layout you pick is remembered for the Space on the display being arranged, also when another display was the last one you clicked.</li>
+    </ul>
+
+    <h3>Improved</h3>
+    <ul>
+      <li>Layout icons in the menu take the shape of your display: tall on a portrait monitor, wide on a landscape one, and they show exactly where the windows will go (on a portrait display Master + Stack puts the main window on top).</li>
+      <li>The preview in the menu is taller on a portrait display, so the windows in it are easier to read.</li>
+      <li>Under the hood: new end-to-end checks that drive real windows on real displays.</li>
+    </ul>
+  </section>
+
+  <section class="release" id="v0.2.0-beta.5" aria-labelledby="h-beta5">
+    <h2 id="h-beta5">0.2.0 beta 5</h2>
+    <time datetime="2026-11-27">27 November 2026</time>
+    <h3>New</h3>
+    <ul>
+      <li>The main shortcuts are <kbd>⌥⌘A</kbd> (arrange), <kbd>⌥⌘R</kbd> (rotate) and <kbd>⌥⌘Z</kbd> (undo).</li>
+      <li>ordino's brand colour in the menu and Settings.</li>
+    </ul>
+  </section>
+
+  <section class="release" id="v0.2.0-beta.4" aria-labelledby="h-beta4">
+    <h2 id="h-beta4">0.2.0 beta 4</h2>
+    <time datetime="2026-11-22">22 November 2026</time>
+    <h3>New</h3>
+    <ul>
+      <li>Workspaces, custom layouts and per-app placement rules.</li>
+      <li>Windows are arranged again when a display is connected or disconnected.</li>
+      <li>Drag a window to a screen edge to snap it.</li>
+      <li><code>ordino://</code> links, for Shortcuts, Raycast and Alfred.</li>
+      <li>Install with Homebrew: <kbd>brew install --cask ordino-app/tap/ordino</kbd>.</li>
+    </ul>
+  </section>
+
+  <hr>
+  <p class="muted">Every release, with the full list of changes, is on <a href="https://github.com/ordino-app/ordino/releases">GitHub Releases</a>.</p>
+</main>
+</body>
+</html>
