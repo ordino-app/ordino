@@ -119,13 +119,18 @@ final class WorkspaceController {
             _ = try? await NSWorkspace.shared.openApplication(at: url, configuration: config)
         }
 
-        // Wait (up to ~6 s) until every app shows as many windows as it has slots.
+        // Wait until every app shows as many windows as it has slots: up to ~6 s for apps just opened, ~2 s on a
+        // Space switch (windows can still be animating in, e.g. out of full screen). Apps that aren't running
+        // and weren't opened have nothing to wait for.
+        let notRunning = Set(
+            needed.keys.filter { NSRunningApplication.runningApplications(withBundleIdentifier: $0).isEmpty })
         var windows: [String: [DiscoveredWindow]] = [:]
-        for attempt in 0..<(launchMissing ? 24 : 1) {
+        for attempt in 0..<(launchMissing ? 24 : 8) {
             if attempt > 0 { try? await Task.sleep(for: .milliseconds(250)) }
             windows = Self.windowsByApp(Set(needed.keys))
             let ready = needed.allSatisfy { bundleID, slots in
-                missing.contains(bundleID) || windows[bundleID, default: []].count >= slots.count
+                missing.contains(bundleID) || notRunning.contains(bundleID)
+                    || windows[bundleID, default: []].count >= slots.count
             }
             if ready { break }
         }

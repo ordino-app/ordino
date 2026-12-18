@@ -234,11 +234,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: Workspaces bound to a Space
 
-    /// The Space ordino last saw as active, so only a real switch applies a workspace.
-    private var lastSpaceID: String?
+    /// The Spaces shown on the displays when ordino last looked, so only a Space that just appeared applies
+    /// its workspace.
+    private var visibleSpaces: Set<String> = []
 
     private func observeSpaceChanges() {
-        lastSpaceID = Spaces.activeSpaceID()
+        visibleSpaces = Spaces.visibleSpaceIDs()
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -246,15 +247,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Applies the workspace bound to the Space the user just switched to, placing only windows already open.
+    /// Applies the workspaces tied to Spaces that just came into view on any display, placing only windows
+    /// already open. Every display has its own Space, so this doesn't rely on the focused display's alone.
     private func spaceChanged() {
-        let space = Spaces.activeSpaceID()
-        guard let space, space != lastSpaceID else { return }
-        lastSpaceID = space
-        guard AccessibilityPermission.isTrusted,
-            let ws = settings.workspaces.first(where: { $0.spaceID == space })
-        else { return }
-        applyWorkspace(ws.id, launchMissing: false)
+        let now = Spaces.visibleSpaceIDs()
+        let appeared = now.subtracting(visibleSpaces)
+        visibleSpaces = now
+        guard !appeared.isEmpty, AccessibilityPermission.isTrusted else { return }
+        for ws in settings.workspaces {
+            if let space = ws.spaceID, appeared.contains(space) { applyWorkspace(ws.id, launchMissing: false) }
+        }
     }
 
     func applyCustomLayout(_ id: UUID) {
