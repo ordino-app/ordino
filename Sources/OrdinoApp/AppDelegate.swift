@@ -126,7 +126,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task {
             let area = target.map(layoutArea(for:))
             backend.windowLimit = limit
-            coordinator.spaceID = Spaces.activeSpaceID()
+            // The Space on the display being arranged; the focused display may show another one.
+            coordinator.spaceID = target.map { Spaces.spaceID(onDisplay: $0.id) } ?? Spaces.activeSpaceID()
             let outcome = await coordinator.perform(action, focusedID: focusedID, primaryID: primaryID, display: area)
             backend.windowLimit = nil
             if case .arranged(let r) = outcome, let id = target?.id { settings.lastLayoutPerDisplay[id] = r.layout }
