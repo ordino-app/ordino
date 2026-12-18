@@ -12,8 +12,8 @@ Status: `[x]` done · `[~]` in progress · `[ ]` not started. Keep this file cur
   - Ideas: remember a preferred display, include apps' window titles to match the right window, launch arguments.
 - [x] **2. Re-arrange when displays change.** After a monitor is connected or disconnected (2 s debounce), every
   display ordino arranged before gets its last layout again (`AppDelegate.displaysChanged`). Toggle in Settings ›
-  General › Displays (on by default). The layout memory is in-memory only: after relaunching ordino a display is
-  re-arranged only once it has been arranged again. Not yet tested with a real external monitor.
+  General › Displays (on by default). The last layout of each display is kept across launches
+  (`Settings.lastLayoutPerDisplay`, by display UUID). Not yet tested with a real external monitor.
 - [x] **3. Move window to another display** keeping its relative position: Next/Previous Display
   (⌃⌥⌘→ / ⌃⌥⌘←), `WindowActionEngine.frame(movingWindow:from:to:)`. Shipped in 0.2.
 - [x] **4. Per-app rules** (first version, see below). "Slack always bottom-right", "Terminal never arranged".

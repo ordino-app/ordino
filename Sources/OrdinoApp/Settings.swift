@@ -146,6 +146,12 @@ final class Settings {
     var betaUpdates: Bool { didSet { save(betaUpdates, "betaUpdates") } }
     var shortcutPreset: ShortcutPreset { didSet { save(shortcutPreset.rawValue, "shortcutPreset") } }
 
+    /// Last layout ordino applied on each display (by display UUID), for re-arranging after a display
+    /// change. Kept across launches, so a display is re-arranged even if ordino was restarted meanwhile.
+    var lastLayoutPerDisplay: [String: LayoutID] {
+        didSet { save(lastLayoutPerDisplay.mapValues(\.rawValue), "lastLayoutPerDisplay") }
+    }
+
     /// Remembered layout per (display, window count). Written by the coordinator.
     var preferredLayouts: [String: LayoutID] {
         didSet { save(preferredLayouts.mapValues(\.rawValue), "preferredLayouts") }
@@ -187,6 +193,8 @@ final class Settings {
         shortcutPreset = defaults.string(forKey: "shortcutPreset").flatMap(ShortcutPreset.init(rawValue:)) ?? .rectangle
         let raw = defaults.dictionary(forKey: "preferredLayouts") as? [String: String] ?? [:]
         preferredLayouts = raw.compactMapValues(LayoutID.init(rawValue:))
+        let last = defaults.dictionary(forKey: "lastLayoutPerDisplay") as? [String: String] ?? [:]
+        lastLayoutPerDisplay = last.compactMapValues(LayoutID.init(rawValue:))
     }
 
     /// Settings from 0.1.0-beta.2 or earlier exist (this is an update, not a new install).
