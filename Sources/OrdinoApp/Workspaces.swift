@@ -14,22 +14,33 @@ struct Workspace: Codable, Identifiable, Equatable {
         var y: Double
         var w: Double
         var h: Double
+        /// The window's title when saved, to pick the same window again (nil in workspaces saved by older versions).
+        var title: String? = nil
     }
 
     var id = UUID()
     var name: String
     var slots: [Slot]
+    /// The display the workspace was saved on (nil in workspaces saved by older versions).
+    var displayUUID: String? = nil
+    var displayName: String? = nil
+    /// Apply on the display under the pointer even though a saved display is known.
+    var usePointerDisplay: Bool? = nil
+
+    /// Whether applying uses the display under the pointer rather than the saved one.
+    var followsPointer: Bool { displayUUID == nil || usePointerDisplay == true }
 
     var shortcutName: KeyboardShortcuts.Name { .init("workspace-\(id.uuidString)") }
     var summary: String { slots.map(\.appName).joined(separator: ", ") }
 }
 
 /// Saves the windows of a display as a workspace, and brings a workspace back: missing apps are opened,
-/// then each app's windows go to their slots on the display under the mouse.
+/// then each app's windows go to their slots on the saved display (or the one under the mouse).
 @MainActor
 final class WorkspaceController {
     enum ApplyResult {
-        case placed(windows: Int, missing: [String])
+        /// `displayMissing`: name of the saved display when it isn't connected (the pointer's display was used).
+        case placed(windows: Int, missing: [String], displayMissing: String?)
         case nothingToPlace
     }
 
@@ -53,9 +64,11 @@ final class WorkspaceController {
             let f = w.info.frame
             return Workspace.Slot(
                 bundleID: bundleID, appName: w.appName,
-                x: (f.x - v.x) / v.w, y: (f.y - v.y) / v.h, w: f.w / v.w, h: f.h / v.h)
+                x: (f.x - v.x) / v.w, y: (f.y - v.y) / v.h, w: f.w / v.w, h: f.h / v.h,
+                title: w.title.isEmpty ? nil : w.title)
         }
-        return slots.isEmpty ? nil : Workspace(name: name, slots: slots)
+        return slots.isEmpty
+            ? nil : Workspace(name: name, slots: slots, displayUUID: display.uuid, displayName: display.name)
     }
 
     /// Asks for a name and saves the display under the mouse as a new workspace.
@@ -83,7 +96,9 @@ final class WorkspaceController {
     // MARK: Applying
 
     func apply(_ ws: Workspace) async -> ApplyResult {
-        guard let display = Displays.underMouse() ?? Displays.all().first else { return .nothingToPlace }
+        let saved = ws.followsPointer ? nil : Displays.all().first { $0.uuid == ws.displayUUID }
+        guard let display = saved ?? Displays.underMouse() ?? Displays.all().first else { return .nothingToPlace }
+        let displayMissing = ws.followsPointer || saved != nil ? nil : ws.displayName
         let needed = Dictionary(grouping: ws.slots, by: \.bundleID)
         var missing: Set<String> = []
 
@@ -110,12 +125,16 @@ final class WorkspaceController {
             if ready { break }
         }
 
-        // Slot i of an app gets its i-th window, front to back.
+        // A window with the slot's saved title goes there; the rest fill the other slots front to back.
         let v = display.visibleFrame
         var frames: [WindowID: Rect] = [:]
         var targets: [DiscoveredWindow] = []
         for (bundleID, slots) in needed {
-            for (slot, window) in zip(slots, windows[bundleID, default: []]) {
+            let available = windows[bundleID, default: []]
+            let picks = WindowMatching.assign(slotTitles: slots.map(\.title), windowTitles: available.map(\.title))
+            for (slot, pick) in zip(slots, picks) {
+                guard let pick else { continue }
+                let window = available[pick]
                 frames[window.info.id] = Rect(
                     x: v.x + slot.x * v.w, y: v.y + slot.y * v.h, w: slot.w * v.w, h: slot.h * v.h)
                 targets.append(window)
@@ -124,7 +143,7 @@ final class WorkspaceController {
         let missingNames = missing.compactMap { needed[$0]?.first?.appName }.sorted()
         guard !frames.isEmpty else { return .nothingToPlace }
         _ = await mover.apply(frames, to: targets)
-        return .placed(windows: frames.count, missing: missingNames)
+        return .placed(windows: frames.count, missing: missingNames, displayMissing: displayMissing)
     }
 
     /// Windows of the given apps on every display, front to back.

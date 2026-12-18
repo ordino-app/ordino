@@ -319,6 +319,17 @@ struct LayoutsPane: View {
                             DeleteButton(label: "Delete \(ws.name)") { app.workspaces.delete(ws.id) }
                         }
                         Text(ws.summary).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                        if ws.displayUUID != nil {
+                            Picker(
+                                "Display",
+                                selection: Binding(
+                                    get: { ws.usePointerDisplay ?? false }, set: { ws.usePointerDisplay = $0 })
+                            ) {
+                                Text(ws.displayName ?? "Saved display").tag(false)
+                                Text("Display under the pointer").tag(true)
+                            }
+                            .fixedSize()
+                        }
                         HStack(spacing: 10) {
                             KeyboardShortcuts.Recorder(for: ws.shortcutName)
                             Button("Apply") { app.applyWorkspace(ws.id) }
@@ -332,7 +343,7 @@ struct LayoutsPane: View {
                 SectionTitle("Workspaces", symbol: "square.grid.2x2")
             } footer: {
                 Footnote(
-                    "A workspace remembers where each app's windows are on a display. Applying it opens apps that aren't running and puts their windows back, on the display under the mouse."
+                    "A workspace remembers where each app's windows are on a display, and which window is which by its title. Applying it opens apps that aren't running and puts their windows back, on the display it was saved on (or the one under the pointer when that display isn't connected)."
                 )
             }
         }
