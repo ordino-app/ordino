@@ -14,7 +14,7 @@ let package = Package(
     ],
     dependencies: [
         // Auto-update. Pinned exactly; bump deliberately (Dependabot opens PRs).
-        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.1"),
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.11.0"),
         // User-configurable global shortcuts with a native recorder.
         .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "3.1.0"),
     ],
